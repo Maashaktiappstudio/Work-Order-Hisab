@@ -4999,6 +4999,27 @@ table{border-collapse:collapse}
           }
         }, 400);
       }
+      // Google AdMob Bottom Banner (Native Android APK only)
+      (async function initWorkOrderAdMob() {
+        try {
+          const cap = window.Capacitor;
+          const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+          const AdMob = cap && cap.Plugins && cap.Plugins.AdMob;
+          if (!isNative || !AdMob) return;
+          const mainEl = document.getElementById('main-app-container');
+          if (mainEl) mainEl.style.paddingBottom = '72px';
+          await AdMob.initialize({ initializeForTesting: false });
+          await AdMob.showBanner({
+            adId: 'ca-app-pub-7079100258197092/6311321429',
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 0,
+            isTesting: false
+          });
+        } catch (adErr) {
+          // Silently skip if offline or AdMob review pending
+        }
+      })();
     });
   </script>
 </body>
