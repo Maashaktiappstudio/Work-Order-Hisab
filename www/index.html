@@ -2577,7 +2577,44 @@ body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;col
 table{border-collapse:collapse}
 @media(max-width:640px){.sm\:grid-cols-2{grid-template-columns:1fr}}
 @media(min-width:640px){.sm\:grid-cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}.sm\:grid-cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}}`;
-              const billDocNoScript = `<!DOCTYPE html><html lang="${state.lang || 'en'}"><head><meta charset="UTF-8"><title>${escHtml(fileTitle)}</title><style>${billCss}</style>${a4Style}</head><body class="bg-white p-3"><div class="${wrapClass}">${sheet.innerHTML}</div></body></html>`;
+              const billDocNoScript = `<!DOCTYPE html><html lang="${state.lang || 'en'}"><head><meta charset="UTF-8"><title>${escHtml(fileTitle)}</title><style>${billCss}</style>${a4Style}</head><body class="bg-white p-3"><div class="${wrapClass}">${sheet.innerHTML}</div>  <style>
+    #adsterra-bottom-banner {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 54px;
+      padding: 2px 0;
+      background: rgba(255, 255, 255, 0.96);
+      border-top: 1px solid #e2e8f0;
+      box-shadow: 0 -2px 8px rgba(15, 23, 42, 0.06);
+    }
+    @media print {
+      #adsterra-bottom-banner {
+        display: none !important;
+      }
+      #main-app-container {
+        padding-bottom: 0 !important;
+      }
+    }
+  </style>
+  <div id="adsterra-bottom-banner" class="no-print">
+    <script>
+      atOptions = {
+        'key' : 'c1cd128b8d11afc6d30f770c95bac6f4',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/c1cd128b8d11afc6d30f770c95bac6f4"></script>
+  </div>
+</body></html>`;
               if (await nativePrintHtml(billDocNoScript, fileTitle)) {
                 return;
               }
@@ -4999,26 +5036,18 @@ table{border-collapse:collapse}
           }
         }, 400);
       }
-      // Google AdMob Bottom Banner (Native Android APK only)
-      (async function initWorkOrderAdMob() {
-        try {
-          const cap = window.Capacitor;
-          const isNative = !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
-          const AdMob = cap && cap.Plugins && cap.Plugins.AdMob;
-          if (!isNative || !AdMob) return;
-          const mainEl = document.getElementById('main-app-container');
-          if (mainEl) mainEl.style.paddingBottom = '72px';
-          await AdMob.initialize({ initializeForTesting: false });
-          await AdMob.showBanner({
-            adId: 'ca-app-pub-7079100258197092/6311321429',
-            adSize: 'ADAPTIVE_BANNER',
-            position: 'BOTTOM_CENTER',
-            margin: 0,
-            isTesting: false
-          });
-        } catch (adErr) {
-          // Silently skip if offline or AdMob review pending
-        }
+      // Adsterra Bottom Banner spacing & offline handling
+      (function syncAdsterraBannerVisibility() {
+        const banner = document.getElementById('adsterra-bottom-banner');
+        const mainEl = document.getElementById('main-app-container');
+        const applyState = () => {
+          const online = navigator.onLine !== false;
+          if (banner) banner.style.display = online ? 'flex' : 'none';
+          if (mainEl) mainEl.style.paddingBottom = online ? '64px' : '16px';
+        };
+        applyState();
+        window.addEventListener('online', applyState);
+        window.addEventListener('offline', applyState);
       })();
     });
   </script>
