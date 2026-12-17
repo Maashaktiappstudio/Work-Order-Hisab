@@ -1,0 +1,11 @@
+{
+  "appId": "com.maashaktistudio.workorderhisab",
+  "appName": "Work Order Hisab",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

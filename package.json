@@ -1,0 +1,16 @@
+{
+  "name": "work-order-hisab",
+  "version": "2.0.0",
+  "description": "Work Order Hisab — Orders, Labor, Attendance & Partner Ledger",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2"
+  }
+}
