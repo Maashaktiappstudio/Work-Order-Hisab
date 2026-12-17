@@ -271,15 +271,15 @@ jobs:
                   }
               }
               buildTypes {"""
-              if 'signingConfigs {' not in g:
-                  g = g.replace('    buildTypes {', signing_block, 1)
               if 'signingConfig signingConfigs.release' not in g:
                   g = re.sub(
-                      r'(release\s*\{)',
+                      r'(buildTypes\s*\{[\s\S]*?release\s*\{)',
                       r'\1\n            signingConfig signingConfigs.release',
                       g,
                       count=1
                   )
+              if 'signingConfigs {' not in g:
+                  g = g.replace('    buildTypes {', signing_block, 1)
               with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as env_f:
                   env_f.write('IS_SIGNED=true\n')
               print('Configured release signing in build.gradle')
