@@ -1,1 +1,243 @@
+name: Build Android APK
 
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: npx cap add android
+
+      - name: Add Native Capacitor Plugin (Print, PDF & File Downloads)
+        run: |
+          mkdir -p android/app/src/main/java/com/maashaktistudio/workorderhisab
+          cat << 'JAVAEOF' > android/app/src/main/java/com/maashaktistudio/workorderhisab/MswNativePlugin.java
+          package com.maashaktistudio.workorderhisab;
+
+          import android.app.Activity;
+          import android.content.ContentValues;
+          import android.content.Context;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.print.PrintAttributes;
+          import android.print.PrintManager;
+          import android.provider.MediaStore;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          @CapacitorPlugin(name = "MswNative")
+          public class MswNativePlugin extends Plugin {
+              private WebView printWebViewRef;
+
+              @PluginMethod
+              public void printPage(PluginCall call) {
+                  String jobName = call.getString("jobName", "Work_Order_Hisab_Bill");
+                  final String title = (jobName != null && !jobName.trim().isEmpty()) ? jobName : "Work_Order_Hisab_Bill";
+                  Activity activity = getActivity();
+                  if (activity == null) {
+                      call.reject("Activity not available");
+                      return;
+                  }
+                  activity.runOnUiThread(() -> {
+                      try {
+                          WebView webView = getBridge().getWebView();
+                          PrintManager pm = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+                          if (pm == null || webView == null) {
+                              call.reject("Print service unavailable");
+                              return;
+                          }
+                          pm.print(title, webView.createPrintDocumentAdapter(title), new PrintAttributes.Builder().build());
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject("Print failed: " + e.getMessage());
+                      }
+                  });
+              }
+
+              @PluginMethod
+              public void printHtml(PluginCall call) {
+                  String htmlContent = call.getString("htmlContent");
+                  String jobName = call.getString("jobName", "Work_Order_Hisab_Bill");
+                  if (htmlContent == null || htmlContent.isEmpty()) {
+                      call.reject("Missing htmlContent");
+                      return;
+                  }
+                  final String title = (jobName != null && !jobName.trim().isEmpty()) ? jobName : "Work_Order_Hisab_Bill";
+                  Activity activity = getActivity();
+                  if (activity == null) {
+                      call.reject("Activity not available");
+                      return;
+                  }
+                  activity.runOnUiThread(() -> {
+                      try {
+                          WebView pwv = new WebView(activity);
+                          pwv.getSettings().setJavaScriptEnabled(false);
+                          printWebViewRef = pwv;
+                          pwv.setWebViewClient(new WebViewClient() {
+                              @Override
+                              public void onPageFinished(WebView view, String url) {
+                                  try {
+                                      PrintManager pm = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+                                      if (pm != null) {
+                                          pm.print(title, view.createPrintDocumentAdapter(title), new PrintAttributes.Builder().build());
+                                      }
+                                  } catch (Exception ignored) {
+                                  }
+                              }
+                          });
+                          pwv.loadDataWithBaseURL("https://localhost/", htmlContent, "text/html", "UTF-8", null);
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject("Print failed: " + e.getMessage());
+                      }
+                  });
+              }
+
+              @PluginMethod
+              public void saveFile(PluginCall call) {
+                  String fileName = call.getString("fileName", "export.txt");
+                  String mimeType = call.getString("mimeType", "application/octet-stream");
+                  String content = call.getString("content", "");
+                  if (fileName == null || fileName.trim().isEmpty()) {
+                      call.reject("Missing fileName");
+                      return;
+                  }
+                  try {
+                      byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.Downloads.DISPLAY_NAME, fileName);
+                          values.put(MediaStore.Downloads.MIME_TYPE, mimeType);
+                          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Work Order Hisab");
+                          Uri uri = getContext().getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) {
+                              call.reject("Could not create file in Downloads");
+                              return;
+                          }
+                          try (OutputStream os = getContext().getContentResolver().openOutputStream(uri)) {
+                              if (os == null) {
+                                  call.reject("Could not open output stream");
+                                  return;
+                              }
+                              os.write(bytes);
+                              os.flush();
+                          }
+                          JSObject ret = new JSObject();
+                          ret.put("status", "OK");
+                          ret.put("location", "Downloads/Work Order Hisab/" + fileName);
+                          call.resolve(ret);
+                      } else {
+                          File baseDir = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                          File dir = (baseDir != null) ? new File(baseDir, "Work Order Hisab") : null;
+                          if (dir == null) {
+                              call.reject("External storage unavailable");
+                              return;
+                          }
+                          if (!dir.exists()) dir.mkdirs();
+                          File out = new File(dir, fileName);
+                          try (FileOutputStream fos = new FileOutputStream(out)) {
+                              fos.write(bytes);
+                              fos.flush();
+                          }
+                          JSObject ret = new JSObject();
+                          ret.put("status", "OK");
+                          ret.put("location", out.getAbsolutePath());
+                          call.resolve(ret);
+                      }
+                  } catch (Exception e) {
+                      call.reject("Save failed: " + e.getMessage());
+                  }
+              }
+          }
+          JAVAEOF
+
+          cat << 'JAVAEOF' > android/app/src/main/java/com/maashaktistudio/workorderhisab/MainActivity.java
+          package com.maashaktistudio.workorderhisab;
+
+          import android.os.Bundle;
+          import com.getcapacitor.BridgeActivity;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(MswNativePlugin.class);
+                  super.onCreate(savedInstanceState);
+              }
+          }
+          JAVAEOF
+
+      - name: Apply Work Order Hisab App Icon
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26 || true
+          rm -f android/app/src/main/res/drawable*/ic_launcher* || true
+          convert www/icon-512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert www/icon-512.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+          convert www/icon-512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert www/icon-512.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+          convert www/icon-512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert www/icon-512.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+          convert www/icon-512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert www/icon-512.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+          convert www/icon-512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          convert www/icon-512.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+
+      - name: Sync Capacitor web assets
+        run: npx cap sync android
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Prepare Release APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Work-Order-Hisab.apk
+
+      - name: Upload APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Work-Order-Hisab-APK
+          path: Work-Order-Hisab.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: Work Order Hisab (v2.0.${{ github.run_number }})
+          files: Work-Order-Hisab.apk
