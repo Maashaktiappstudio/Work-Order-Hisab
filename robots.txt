@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://maashaktiappstudio.github.io/Work_Order_Hisab/sitemap.xml
