@@ -186,7 +186,7 @@
             🌙 Dark Mode
           </button>
           <button id="btn-menu-sheet-sync" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 border border-emerald-500 text-white text-xs font-bold transition whitespace-nowrap">
-            📊 Google Sheet સિંક
+            <span data-i18n="menuSheetSyncBtn">📊 Google Sheet સિંક</span>
           </button>
         </div>
       </div>
@@ -337,19 +337,19 @@
 
         <div class="space-y-1">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="input-sheet-url" class="block text-xs font-bold text-slate-700">📊 Google Sheet લિંક અથવા Sheet ID (નવા વર્ષની કોપી શીટ અહીં બદલી શકાય)</label>
-            <a id="btn-copy-template-sheet" href="https://docs.google.com/spreadsheets/d/1LAtl2SwGteI1LFHDRBaf-ZO8PLrzXlFYIVSPHY7PfSg/copy" target="_blank" rel="noopener noreferrer" class="px-3 py-1 bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs rounded-lg transition whitespace-nowrap">📋 ટેમ્પલેટ Sheet ની કોપી બનાવો</a>
+            <label for="input-sheet-url" class="block text-xs font-bold text-slate-700" data-i18n="sheetUrlLabel">📊 Google Sheet લિંક અથવા Sheet ID (નવા વર્ષની કોપી શીટ અહીં બદલી શકાય)</label>
+            <a id="btn-copy-template-sheet" href="https://docs.google.com/spreadsheets/d/1LAtl2SwGteI1LFHDRBaf-ZO8PLrzXlFYIVSPHY7PfSg/copy" target="_blank" rel="noopener noreferrer" class="px-3 py-1 bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs rounded-lg transition whitespace-nowrap" data-i18n="copyTemplateSheetBtn">📋 ટેમ્પલેટ Sheet ની કોપી બનાવો</a>
           </div>
           <div class="flex flex-col sm:flex-row gap-2">
-            <input id="input-sheet-url" type="text" placeholder="અહીં Google Sheet ની લિંક (https://docs.google.com/spreadsheets/d/.../edit) અથવા ID પેસ્ટ કરો" class="flex-1 px-3 py-2 text-xs sm:text-sm border-2 border-slate-400 rounded-xl bg-slate-50 focus:bg-white" />
-            <button id="btn-save-sheet-url" type="button" class="px-4 py-2 bg-sky-700 hover:bg-sky-600 text-amber-300 font-bold text-xs sm:text-sm rounded-xl transition whitespace-nowrap">Sheet ID સેવ કરો</button>
+            <input id="input-sheet-url" type="text" data-i18n-ph="sheetUrlPh" placeholder="અહીં Google Sheet ની લિંક (https://docs.google.com/spreadsheets/d/.../edit) અથવા ID પેસ્ટ કરો" class="flex-1 px-3 py-2 text-xs sm:text-sm border-2 border-slate-400 rounded-xl bg-slate-50 focus:bg-white" />
+            <button id="btn-save-sheet-url" type="button" class="px-4 py-2 bg-sky-700 hover:bg-sky-600 text-amber-300 font-bold text-xs sm:text-sm rounded-xl transition whitespace-nowrap" data-i18n="saveSheetIdBtn">Sheet ID સેવ કરો</button>
           </div>
           <div id="sheet-id-preview" class="text-[11px] font-semibold text-emerald-700"></div>
         </div>
 
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="input-gas-url" type="text" placeholder="અહીં Google Apps Script Web App URL પેસ્ટ કરો (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3 py-2 text-xs sm:text-sm border-2 border-slate-600 rounded-xl bg-slate-50 focus:bg-white" />
-          <a id="btn-test-gas-url" href="#" target="_blank" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs rounded-xl transition whitespace-nowrap">🔗 ટેસ્ટ કરો</a>
+          <input id="input-gas-url" type="text" data-i18n-ph="gasUrlPh" placeholder="અહીં Google Apps Script Web App URL પેસ્ટ કરો (https://script.google.com/macros/s/.../exec)" class="flex-1 px-3 py-2 text-xs sm:text-sm border-2 border-slate-600 rounded-xl bg-slate-50 focus:bg-white" />
+          <a id="btn-test-gas-url" href="#" target="_blank" class="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-xs rounded-xl transition whitespace-nowrap" data-i18n="testGasBtn">🔗 ટેસ્ટ કરો</a>
           <button id="btn-save-gas-url" type="button" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs sm:text-sm rounded-xl transition whitespace-nowrap" data-i18n="driveSaveConnect">
             સેવ અને કનેક્ટ કરો
           </button>
@@ -359,8 +359,8 @@
           <button id="btn-drive-sync-now" type="button" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition" data-i18n="driveSyncNow">
             અત્યારે Drive માં સેવ કરો
           </button>
-          <button id="btn-sheet-sync" type="button" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition">📥 Google Sheet (Google Sheet) માંથી લાવો</button>
-          <button id="btn-sheet-push" type="button" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl shadow-sm transition">📤 Google Sheet માં મોકલો</button>
+          <button id="btn-sheet-sync" type="button" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-sm transition" data-i18n="sheetSyncBtn">📥 Google Sheet માંથી લાવો</button>
+          <button id="btn-sheet-push" type="button" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-xl shadow-sm transition" data-i18n="sheetPushBtn">📤 Google Sheet માં મોકલો</button>
           <button id="btn-drive-restore" type="button" class="px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-xl transition" data-i18n="driveRestore">
             Drive માંથી ડેટા પાછો લાવો
           </button>
@@ -476,6 +476,17 @@
 
     const I18N = {
       gu: {
+        menuSheetSyncBtn: "📊 Google Sheet સિંક",
+        sheetUrlLabel: "📊 Google Sheet લિંક અથવા Sheet ID (નવા વર્ષની કોપી શીટ અહીં બદલી શકાય)",
+        copyTemplateSheetBtn: "📋 ટેમ્પલેટ Sheet ની કોપી બનાવો",
+        sheetUrlPh: "અહીં Google Sheet ની લિંક અથવા Sheet ID પેસ્ટ કરો",
+        saveSheetIdBtn: "Sheet ID સેવ કરો",
+        gasUrlPh: "અહીં Google Apps Script Web App URL પેસ્ટ કરો (.../exec)",
+        testGasBtn: "🔗 ટેસ્ટ કરો",
+        sheetSyncBtn: "📥 Google Sheet માંથી લાવો",
+        sheetPushBtn: "📤 Google Sheet માં મોકલો",
+        sheetIdSetLbl: "સેટ થયેલ Sheet ID",
+        sheetIdNotSetLbl: "કોઈ Sheet લિંક સેટ નથી — ઉપર Google Sheet ની લિંક પેસ્ટ કરી સેવ કરો.",
         darkModeBtn: "🌙 ડાર્ક મોડ", lightModeBtn: "☀️ લાઇટ મોડ",
         menuBtn: "☰ મેનુ",
         driveBadgeNotSet: "સેટ કરેલ નથી", driveBadgeSyncing: "સિંક ચાલુ છે...", driveBadgeErr: "સિંક એરર", removeShortBtn: "✕ કાઢો", propNamePh: "દા.ત. પ્રોપરાઈટરનું નામ", propAddrPh: "ગામ, સોસાયટી, તાલુકો, જિલ્લો", taglinePh: "દા.ત. Since 2020", shopAddrPh: "વર્કશોપનું સ્થળ / ગામ", equalPartnersLbl: "ભાગીદાર (પાર્ટનર) — નફામાં સરખો ભાગ",
@@ -507,6 +518,17 @@
         signature: 'સહી', custSign: 'ગ્રાહક સહી', partnerSign: 'પાર્ટનર સહી'
       },
       hi: {
+        menuSheetSyncBtn: "📊 Google Sheet सिंक",
+        sheetUrlLabel: "📊 Google Sheet लिंक या Sheet ID (नए वर्ष की कॉपी शीट यहां बदलें)",
+        copyTemplateSheetBtn: "📋 टेम्पलेट Sheet की कॉपी बनाएं",
+        sheetUrlPh: "यहां Google Sheet लिंक या Sheet ID पेस्ट करें",
+        saveSheetIdBtn: "Sheet ID सेव करें",
+        gasUrlPh: "यहां Google Apps Script Web App URL पेस्ट करें (.../exec)",
+        testGasBtn: "🔗 टेस्ट करें",
+        sheetSyncBtn: "📥 Google Sheet से लाएं",
+        sheetPushBtn: "📤 Google Sheet में भेजें",
+        sheetIdSetLbl: "सेट की गई Sheet ID",
+        sheetIdNotSetLbl: "कोई Sheet लिंक सेट नहीं है — ऊपर लिंक पेस्ट करके सेव करें।",
         darkModeBtn: "🌙 डार्क मोड", lightModeBtn: "☀️ लाइट मोड",
         menuBtn: "☰ मेनू",
         driveBadgeNotSet: "सेट नहीं है", driveBadgeSyncing: "सिंक हो रहा है...", driveBadgeErr: "सिंक त्रुटि", removeShortBtn: "✕ हटाएं", propNamePh: "जैसे महेशभाई", propAddrPh: "गांव, सोसाइटी, तहसील, जिला", taglinePh: "जैसे Since 2020", shopAddrPh: "वर्कशॉप / दुकान का पता", equalPartnersLbl: "भागीदार (पार्टनर) — लाभ में बराबर हिस्सा",
@@ -538,6 +560,17 @@
         signature: 'हस्ताक्षर', custSign: 'ग्राहक हस्ताक्षर', partnerSign: 'पार्टनर हस्ताक्षर'
       },
       en: {
+        menuSheetSyncBtn: "📊 Google Sheet Sync",
+        sheetUrlLabel: "📊 Google Sheet Link or Sheet ID (Change copy sheet here)",
+        copyTemplateSheetBtn: "📋 Make Template Sheet Copy",
+        sheetUrlPh: "Paste Google Sheet link or Sheet ID here",
+        saveSheetIdBtn: "Save Sheet ID",
+        gasUrlPh: "Paste Google Apps Script Web App URL here (.../exec)",
+        testGasBtn: "🔗 Test URL",
+        sheetSyncBtn: "📥 Load from Google Sheet",
+        sheetPushBtn: "📤 Send to Google Sheet",
+        sheetIdSetLbl: "Active Sheet ID",
+        sheetIdNotSetLbl: "No Sheet link set — paste your Google Sheet link above and save.",
         darkModeBtn: "🌙 Dark Mode", lightModeBtn: "☀️ Light Mode",
         menuBtn: "☰ Menu",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -569,6 +602,17 @@
         signature: 'Signature', custSign: 'Customer Signature', partnerSign: 'Partner Signature'
       },
       mr: {
+        menuSheetSyncBtn: "📊 Google Sheet सिंक",
+        sheetUrlLabel: "📊 Google Sheet लिंक किंवा Sheet ID (नवीन वर्षाची शीट येथे बदला)",
+        copyTemplateSheetBtn: "📋 टेम्पलेट Sheet ची कॉपी बनवा",
+        sheetUrlPh: "येथे Google Sheet लिंक किंवा Sheet ID पेस्ट करा",
+        saveSheetIdBtn: "Sheet ID सेव्ह करा",
+        gasUrlPh: "येथे Google Apps Script Web App URL पेस्ट करा (.../exec)",
+        testGasBtn: "🔗 टेस्ट करा",
+        sheetSyncBtn: "📥 Google Sheet मधून आणा",
+        sheetPushBtn: "📤 Google Sheet मध्ये पाठवा",
+        sheetIdSetLbl: "सेट केलेला Sheet ID",
+        sheetIdNotSetLbl: "कोणतीही Sheet लिंक सेट नाही — वर लिंक पेस्ट करून सेव्ह करा.",
         darkModeBtn: "🌙 डार्क मोड", lightModeBtn: "☀️ लाईट मोड",
         menuBtn: "☰ मेनू",
         driveBadgeNotSet: "सेट केलेले नाही", driveBadgeSyncing: "सिंक सुरू आहे...", driveBadgeErr: "सिंक त्रुटी", removeShortBtn: "✕ काढा", propNamePh: "उदा. महेशभाई", propAddrPh: "गाव, सोसायटी, तालुका, जिल्हा", taglinePh: "उदा. Since 2020", shopAddrPh: "दुकान / वर्कशॉप ठिकाण", equalPartnersLbl: "भागीदार (पार्टनर) — नफ्यात समान वाटा",
@@ -578,7 +622,7 @@
         newOrderTitle: "नवीन ऑर्डर जोडा", ordNoLbl: "ऑर्डर क्र.", ordNamePh: "उदा. रमेशभाई _ सराली", profitPartnersLbl: "नफा भागीदार (प्रोप्रायटर + पार्टनर)", autoContactProps: "संपर्क माहितीतील प्रोप्रायटर (आपोआप भागीदार):", noneWord: "कोणीही नाही", addPartnerBtn: "+ पार्टनर जोडा", workersSectionLbl: "कामगार — हजेरी / मजुरी", addWorkerBtn: "+ कामगार जोडा", noExtraPartner: "कोणताही अतिरिक्त पार्टनर नाही.", noWorkersAdded: "कोणताही कामगार जोडलेला नाही.", partnerNamePh: "पार्टनरचे नाव", workerNamePh: "कामगाराचे नाव", dailyRateOpt: "दैनिक दर (₹/दिवस)", lumpsumOpt: "ठरलेली रक्कम", ratePh: "दर ₹", createOrderBtn: "ऑर्डर तयार करा", enterOrderNameErr: "कृपया ऑर्डरचे नाव लिहा", newOrderAddedToast: "नवीन ऑर्डर जोडला!", teamModalTitle: "पार्टनर आणि कामगार बदला", teamModalSub: "पार्टनर आणि कामगार (दैनिक दर किंवा ठराविक) जोडा.", saveChangesBtn: "बदल सेव्ह करा", teamUpdatedToast: "पार्टनर आणि कामगार अपडेट झाले!", deleteOrderTitle: "ऑर्डर हटवायचा का?", deleteOrderConfirm: "तुम्हाला हा ऑर्डर कायमचा हटवायचा आहे का?", orderDeletedToast: "ऑर्डर हटवला", savedToast: "सेव्ह झाले! ✓", resetTitle: "सर्व ऑर्डर रिकामे करायचे?", resetConfirm: "सर्व ऑर्डर काढून टाकले जातील आणि अ‍ॅप रिकामे होईल.", resetDoneToast: "सर्व ऑर्डर रिकामे केले!", csvDownloadedToast: "CSV फाईल डाउनलोड झाली!", jsonDownloadedToast: "JSON बॅकअप डाउनलोड झाला!", backupRestoredToast: "बॅकअप यशस्वीरित्या अपलोड झाला!", invalidJsonToast: "चुकीची JSON फाईल.",
         gstNoLbl: "GST नंबर / GSTIN (ऐच्छिक)", gstNoPh: "GST नंबर नसल्यास रिकामे ठेवा", billNoLbl: "बिल नंबर (ऐच्छिक)", billNoPh: "उदा. INV-001", gstRateLbl: "GST % (ऐच्छिक)", gstAmtLbl: "GST रक्कम", grandTotalWithGst: "एकूण बिल (GST सह)",
         logoSub: "कोणत्याही इतर व्यवसायासाठी तुमचा लोगो अपलोड करा",
-        gasModalTitle: "Google Drive ऑटो-बॅकअप सेटअप पद्धत (2 मिनिटे)", gasStep1: "ब्राउझरमध्ये <strong>script.google.com</strong> उघडा आणि <strong>New Project</strong> वर क्लिक करा.", gasStep2: "खालील कोड <strong>कॉपी</strong> करून जुन्या कोडच्या जागी पेस्ट करा आणि Save (💾) करा.", gasStep3: "वर <strong>Deploy → New deployment</strong> निवडा आणि Type मध्ये <strong>Web app</strong> निवडा.", gasStep4: "<strong>Who has access</strong> मध्ये <strong>Anyone</strong> निवडून <strong>Deploy</strong> करा (परवानगी मागितल्यास Allow करा).", gasStep5: "मिळालेला <strong>Web app URL</strong> कॉपी करून या अ‍ॅपच्या <strong>एक्सपोर्ट / बॅकઅप</strong> टॅबमध्ये पेस्ट करा आणि <strong>सेव्ह आणि कनेक्ट करा</strong> दाबा!", gasCopyBtn: "Apps Script कोड कॉपी करा",
+        gasModalTitle: "Google Drive ऑटो-बॅकअप सेटअप पद्धत (2 मिनिटे)", gasStep1: "ब्राउझरमध्ये <strong>script.google.com</strong> उघडा आणि <strong>New Project</strong> वर क्लिक करा.", gasStep2: "खालील कोड <strong>कॉपी</strong> करून जुन्या कोडच्या जागी पेस्ट करा आणि Save (💾) करा.", gasStep3: "वर <strong>Deploy → New deployment</strong> निवडा आणि Type मध्ये <strong>Web app</strong> निवडा.", gasStep4: "<strong>Who has access</strong> मध्ये <strong>Anyone</strong> निवडून <strong>Deploy</strong> करा (परवानगी मागितल्यास Allow करा).", gasStep5: "मिळालेला <strong>Web app URL</strong> कॉपी करून या अ‍ॅपच्या <strong>एक्सपोर्ट / बॅकअप</strong> टॅबमध्ये पेस्ट करा आणि <strong>सेव्ह आणि कनेक्ट करा</strong> दाबा!", gasCopyBtn: "Apps Script कोड कॉपी करा",
         driveConnectedBadge: "कनेक्टेड (ऑटो-सेव्ह चालू ✓)",
         netPayableLbl: "एकूण येणे", totalAmtLbl: "एकूण रक्कम", openBtn: "उघडा", custBillShort: "ग्राहक बिल", fixedLaborOpt: "ठरलेली मजुरी (ऐच्छिक)", noAdvRecorded: "कोणतीही जमा नोंद नाही.", totalWageLbl: "एकूण पगार", daySingle: "दिवस", grandTotal: "एकूण बेरीज", lastDriveBackup: "शेवटचा Google Drive बॅकअप", driveCardSub: "एकदा Google Apps Script URL सेट केल्यावर सर्व ऑर्डर आपोआप Google Drive मध्ये सेव्ह होतात.", csvSub: "सर्व ऑर्डरचा सारांश CSV फाईल म्हणून डाउनलोड करा.", jsonSub: "तुमचा डेटा ब्राउझरमध्ये आपोआप सेव्ह होतो. दुसऱ्या फोनसाठी JSON बॅकअप वापरा.", printResetSub: "PDF सेव्ह करण्यासाठी प्रिंट वापरा किंवा सर्व ऑर्डर रिकामे करा.",
         orderWord: "ऑर्डर", orderNoLabel: "ऑर्डर क्र.", dateLabel: "तारीख", custNameLabel: "ग्राहकाचे नाव", custPhoneLabel: "मो.", partnerLabel: "पार्टनर", workerLabel: "कामगार", dueBadge: "येणे बाकी", settledBadge: "पूर्ण", manageTeamBtn: "+ पार्टनर / कामगार", ordNameInputLbl: "ग्राहक / ऑर्डर नाव", ordPhoneInputLbl: "ग्राहक मोबाईल (ऐच्छिक)", ordPhonePh: "मोबाईल नंबर", sumLabor: "एकूण मजुरी", sumClientUpad: "( - ) ग्राहक जमा", sumExpense: "एकूण खर्च", sumDue: "एकूण येणे बाकी", colWorkDesc: "काम / माप", colAmt: "रक्कम (₹)", noDetails: "तपशील नाही", noAdv: "जमा नाही", totalAdv: "एकूण जमा", totalClientAdv: "एकूण ग्राहक जमा", noUpad: "उचल नाही", totalUpad: "एकूण उचल", colWho: "कोणी", colDesc: "तपशील", noExp: "खर्च नाही", otherWho: "इतर", daysWord: "दिवस", totalAtt: "एकूण हजेरी", noAtt: "हजेरी नाही", totalDaysLbl: "एकूण दिवस", printPreviewTitle: "प्रिंट प्रिव्ह्यू", modeCustBtn: "१. ग्राहक बिल प्रिंट", modePartBtn: "२. पार्टनर पूर्ण ऑर्डर प्रिंट", editContactShort: "संपर्क बदला", waCopyBtn: "WhatsApp / कॉपी", closeBtn: "बंद करा", dlBillBtn: "बिल डाउनलोड", printPdfBtn: "प्रिंट / PDF", badgeCustBill: "ग्राहक बिल", badgePartnerFull: "पार्टनर पूर्ण हिशोब", sumCustLabor: "एकूण मजुरी", sumCustPaid: "( - ) एकूण जमा", sumCustNetDue: "एकूण येणे बाकी", attTitlePrint: "कामगार हजेरी तपशील", expWagePrint: "खर्च आणि कामगार पगार", colExpWageDesc: "खर्च / पगार तपशील", calcDescCol: "गणना तपशील", calcMinusExp: "(-) एकूण खर्च वजा", calcNet: "= निव्वळ नफा", calcPerPartner: "प्रत्येक पार्टनरचा वाटा", shareOf: "चा वाटा", colParticular: "तपशील", modalContactTitle: "संपर्क माहिती बदला", shopNameLbl: "दुकान / व्यवसायाचे नाव", taglineLbl: "टॅगलाइन (ऐच्छिक)", logoTitle: "लोगो", logoUpload: "लोगो अपलोड", logoRemove: "लोगो काढा", propsSectionLbl: "प्रोप्रायटर नावे, नंबर आणि पत्ते", addPropBtn: "+ प्रोप्रायटर जोडा", propWord: "प्रोप्रायटर", propNameLbl: "नाव", propPhoneLbl: "मोबाईल नंबर", propAddrLbl: "पत्ता", shopAddrLbl: "दुकान पत्ता (ऐच्छिक)", billNoteLbl: "कामाची नोंद", cancelBtn: "रद्द करा", saveModalBtn: "सेव्ह करा",
@@ -600,6 +644,17 @@
         signature: 'सही', custSign: 'ग्राहक सही', partnerSign: 'पार्टनर सही'
       },
       pa: {
+        menuSheetSyncBtn: "📊 Google Sheet ਸਿੰਕ",
+        sheetUrlLabel: "📊 Google Sheet ਲਿੰਕ ਜਾਂ Sheet ID",
+        copyTemplateSheetBtn: "📋 ਟੈਂਪਲੇਟ Sheet ਦੀ ਕਾਪੀ ਬਣਾਓ",
+        sheetUrlPh: "ਇੱਥੇ Google Sheet ਲਿੰਕ ਜਾਂ ID ਪੇਸਟ ਕਰੋ",
+        saveSheetIdBtn: "Sheet ID ਸੇਵ ਕਰੋ",
+        gasUrlPh: "ਇੱਥੇ Apps Script Web App URL ਪੇਸਟ ਕਰੋ (.../exec)",
+        testGasBtn: "🔗 ਟੈਸਟ ਕਰੋ",
+        sheetSyncBtn: "📥 Google Sheet ਤੋਂ ਲਿਆਓ",
+        sheetPushBtn: "📤 Google Sheet ਵਿੱਚ ਭੇਜੋ",
+        sheetIdSetLbl: "ਸੈੱਟ Sheet ID",
+        sheetIdNotSetLbl: "ਕੋਈ Sheet ਲਿੰਕ ਸੈੱਟ ਨਹੀਂ — ਉੱਪਰ ਪੇਸਟ ਕਰਕੇ ਸੇਵ ਕਰੋ।",
         darkModeBtn: "🌙 ਡਾਰਕ ਮੋਡ", lightModeBtn: "☀️ ਲਾਈਟ ਮੋਡ",
         menuBtn: "☰ ਮੀਨੂ",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -631,6 +686,17 @@
         signature: 'ਦਸਤਖਤ', custSign: 'ਗਾਹਕ ਦਸਤਖਤ', partnerSign: 'ਪਾਰਟਨਰ ਦਸਤਖਤ'
       },
       bn: {
+        menuSheetSyncBtn: "📊 Google Sheet সিঙ্ক",
+        sheetUrlLabel: "📊 Google Sheet লিংক বা Sheet ID",
+        copyTemplateSheetBtn: "📋 টেমপ্লেট Sheet কপি করুন",
+        sheetUrlPh: "এখানে Google Sheet লিংক বা ID পেস্ট করুন",
+        saveSheetIdBtn: "Sheet ID সেভ করুন",
+        gasUrlPh: "এখানে Apps Script Web App URL পেস্ট করুন (.../exec)",
+        testGasBtn: "🔗 টেস্ট করুন",
+        sheetSyncBtn: "📥 Google Sheet থেকে আনুন",
+        sheetPushBtn: "📤 Google Sheet-এ পাঠান",
+        sheetIdSetLbl: "সেট করা Sheet ID",
+        sheetIdNotSetLbl: "কোনো Sheet লিংক সেট নেই — উপরে পেস্ট করে সেভ করুন।",
         darkModeBtn: "🌙 ডার্ক মোড", lightModeBtn: "☀️ লাইট মোড",
         menuBtn: "☰ মেনু",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -662,6 +728,17 @@
         signature: 'স্বাক্ষর', custSign: 'গ্রাহকের স্বাক্ষর', partnerSign: 'পার্টনার স্বাক্ষর'
       },
       ta: {
+        menuSheetSyncBtn: "📊 Google Sheet ஒத்திசைவு",
+        sheetUrlLabel: "📊 Google Sheet இணைப்பு அல்லது Sheet ID",
+        copyTemplateSheetBtn: "📋 டெம்ப்ளேட் Sheet நகல் எடு",
+        sheetUrlPh: "Google Sheet இணைப்பு அல்லது ID ஒட்டவும்",
+        saveSheetIdBtn: "Sheet ID சேமி",
+        gasUrlPh: "Apps Script Web App URL ஒட்டவும் (.../exec)",
+        testGasBtn: "🔗 சோதிக்கவும்",
+        sheetSyncBtn: "📥 Google Sheet-லிருந்து எடு",
+        sheetPushBtn: "📤 Google Sheet-க்கு அனுப்பு",
+        sheetIdSetLbl: "அமைக்கப்பட்ட Sheet ID",
+        sheetIdNotSetLbl: "Sheet இணைப்பு இல்லை — மேலே ஒட்டி சேமிக்கவும்.",
         darkModeBtn: "🌙 டார்க் மோட்", lightModeBtn: "☀️ லைட் மோட்",
         menuBtn: "☰ மெனு",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -693,6 +770,17 @@
         signature: 'கையொப்பம்', custSign: 'வாடிக்கையாளர் கையொப்பம்', partnerSign: 'பங்குதாரர் கையொப்பம்'
       },
       te: {
+        menuSheetSyncBtn: "📊 Google Sheet సింక్",
+        sheetUrlLabel: "📊 Google Sheet లింక్ లేదా Sheet ID",
+        copyTemplateSheetBtn: "📋 టెంప్లేట్ Sheet కాపీ చేయండి",
+        sheetUrlPh: "Google Sheet లింక్ లేదా ID పేస్ట్ చేయండి",
+        saveSheetIdBtn: "Sheet ID సేవ్ చేయి",
+        gasUrlPh: "Apps Script Web App URL పేస్ట్ చేయండి (.../exec)",
+        testGasBtn: "🔗 టెస్ట్ చేయి",
+        sheetSyncBtn: "📥 Google Sheet నుండి తీసుకురా",
+        sheetPushBtn: "📤 Google Sheet కు పంపు",
+        sheetIdSetLbl: "సెట్ చేసిన Sheet ID",
+        sheetIdNotSetLbl: "Sheet లింక్ సెట్ కాలేదు — పైన పేస్ట్ చేసి సేవ్ చేయండి.",
         darkModeBtn: "🌙 డార్క్ మోడ్", lightModeBtn: "☀️ లైట్ మోడ్",
         menuBtn: "☰ మెను",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -724,6 +812,17 @@
         signature: 'సంతకం', custSign: 'కస్టమర్ సంతకం', partnerSign: 'పార్ట్‌నర్ సంతకం'
       },
       kn: {
+        menuSheetSyncBtn: "📊 Google Sheet ಸಿಂಕ್",
+        sheetUrlLabel: "📊 Google Sheet ಲಿಂಕ್ ಅಥವಾ Sheet ID",
+        copyTemplateSheetBtn: "📋 ಟೆಂಪ್ಲೇಟ್ Sheet ಕಾಪಿ ಮಾಡಿ",
+        sheetUrlPh: "Google Sheet ಲಿಂಕ್ ಅಥವಾ ID ಪೇಸ್ಟ್ ಮಾಡಿ",
+        saveSheetIdBtn: "Sheet ID ಉಳಿಸಿ",
+        gasUrlPh: "Apps Script Web App URL ಪೇಸ್ಟ್ ಮಾಡಿ (.../exec)",
+        testGasBtn: "🔗 ಪರೀಕ್ಷಿಸಿ",
+        sheetSyncBtn: "📥 Google Sheet ನಿಂದ ತನ್ನಿ",
+        sheetPushBtn: "📤 Google Sheet ಗೆ ಕಳುಹಿಸಿ",
+        sheetIdSetLbl: "ಸೆಟ್ ಮಾಡಿದ Sheet ID",
+        sheetIdNotSetLbl: "Sheet ಲಿಂಕ್ ಸೆಟ್ ಆಗಿಲ್ಲ — ಮೇಲೆ ಪೇಸ್ಟ್ ಮಾಡಿ ಉಳಿಸಿ.",
         darkModeBtn: "🌙 ಡಾರ್ಕ್ ಮೋಡ್", lightModeBtn: "☀️ ಲೈಟ್ ಮೋಡ್",
         menuBtn: "☰ ಮೆನು",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -755,6 +854,17 @@
         signature: 'ಸಹಿ', custSign: 'ಗ್ರಾಹಕರ ಸಹಿ', partnerSign: 'ಪಾಲುದಾರರ ಸಹಿ'
       },
       ml: {
+        menuSheetSyncBtn: "📊 Google Sheet സിങ്ക്",
+        sheetUrlLabel: "📊 Google Sheet ലിങ്ക് അല്ലെങ്കിൽ Sheet ID",
+        copyTemplateSheetBtn: "📋 ടെംപ്ലേറ്റ് Sheet കോപ്പി എടുക്കുക",
+        sheetUrlPh: "Google Sheet ലിങ്ക് അല്ലെങ്കിൽ ID പേസ്റ്റ് ചെയ്യുക",
+        saveSheetIdBtn: "Sheet ID സേവ് ചെയ്യുക",
+        gasUrlPh: "Apps Script Web App URL പേസ്റ്റ് ചെയ്യുക (.../exec)",
+        testGasBtn: "🔗 ടെസ്റ്റ് ചെയ്യുക",
+        sheetSyncBtn: "📥 Google Sheet-ൽ നിന്ന് എടുക്കുക",
+        sheetPushBtn: "📤 Google Sheet-ലേക്ക് അയക്കുക",
+        sheetIdSetLbl: "സെറ്റ് ചെയ്ത Sheet ID",
+        sheetIdNotSetLbl: "Sheet ലിങ്ക് സെറ്റ് ചെയ്തിട്ടില്ല — മുകളിൽ പേസ്റ്റ് ചെയ്ത് സേവ് ചെയ്യുക.",
         darkModeBtn: "🌙 ഡാർക്ക് മോഡ്", lightModeBtn: "☀️ ലൈറ്റ് മോഡ്",
         menuBtn: "☰ മെനു",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -786,6 +896,17 @@
         signature: 'ഒപ്പ്', custSign: 'കസ്റ്റമർ ഒപ്പ്', partnerSign: 'പാർട്ണർ ഒപ്പ്'
       },
       or: {
+        menuSheetSyncBtn: "📊 Google Sheet ସିଙ୍କ୍",
+        sheetUrlLabel: "📊 Google Sheet ଲିଙ୍କ୍ କିମ୍ବା Sheet ID",
+        copyTemplateSheetBtn: "📋 ଟେମ୍ପଲେଟ୍ Sheet କପି କରନ୍ତୁ",
+        sheetUrlPh: "Google Sheet ଲିଙ୍କ୍ କିମ୍ବା ID ପେଷ୍ଟ କରନ୍ତୁ",
+        saveSheetIdBtn: "Sheet ID ସେଭ୍ କରନ୍ତୁ",
+        gasUrlPh: "Apps Script Web App URL ପେଷ୍ଟ କରନ୍ତୁ (.../exec)",
+        testGasBtn: "🔗 ଟେଷ୍ଟ କରନ୍ତୁ",
+        sheetSyncBtn: "📥 Google Sheet ରୁ ଆଣନ୍ତୁ",
+        sheetPushBtn: "📤 Google Sheet କୁ ପଠାନ୍ତୁ",
+        sheetIdSetLbl: "ସେଟ୍ Sheet ID",
+        sheetIdNotSetLbl: "କୌଣସି Sheet ଲିଙ୍କ୍ ସେଟ୍ ନାହିଁ — ଉପରେ ପେଷ୍ଟ କରି ସେଭ୍ କରନ୍ତୁ।",
         darkModeBtn: "🌙 ଡାର୍କ ମୋଡ୍", lightModeBtn: "☀️ ଲାଇଟ୍ ମୋଡ୍",
         menuBtn: "☰ ମେନୁ",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -817,6 +938,17 @@
         signature: 'ଦସ୍ତଖତ', custSign: 'ଗ୍ରାହକ ଦସ୍ତଖତ', partnerSign: 'ପାର୍ଟନର ଦସ୍ତଖତ'
       },
       ur: {
+        menuSheetSyncBtn: "📊 Google Sheet سنک",
+        sheetUrlLabel: "📊 Google Sheet لنک یا Sheet ID",
+        copyTemplateSheetBtn: "📋 ٹیمپلیٹ Sheet کی کاپی بنائیں",
+        sheetUrlPh: "یہاں Google Sheet لنک یا ID پیسٹ کریں",
+        saveSheetIdBtn: "Sheet ID محفوظ کریں",
+        gasUrlPh: "یہاں Apps Script Web App URL پیسٹ کریں (.../exec)",
+        testGasBtn: "🔗 ٹیسٹ کریں",
+        sheetSyncBtn: "📥 Google Sheet سے لائیں",
+        sheetPushBtn: "📤 Google Sheet میں بھیجیں",
+        sheetIdSetLbl: "سیٹ Sheet ID",
+        sheetIdNotSetLbl: "کوئی Sheet لنک سیٹ نہیں — اوپر پیسٹ کرکے محفوظ کریں۔",
         darkModeBtn: "🌙 ڈارک موڈ", lightModeBtn: "☀️ لائٹ موڈ",
         menuBtn: "☰ مینو",
         driveBadgeNotSet: "Not Configured", driveBadgeSyncing: "Syncing...", driveBadgeErr: "Sync Error", removeShortBtn: "✕ Remove", propNamePh: "e.g. Maheshbhai", propAddrPh: "Village, Society, Taluka, District", taglinePh: "e.g. Since 2020", shopAddrPh: "Workshop / Shop Location", equalPartnersLbl: "Partners — Equal Share in Profit",
@@ -906,7 +1038,7 @@
       const el = document.getElementById('sheet-id-preview');
       if (!el) return;
       const sid = getSheetId();
-      el.textContent = sid ? `સેટ થયેલ Sheet ID: ${sid}` : 'કોઈ Sheet લિંક સેટ નથી — ઉપર Google Sheet ની લિંક પેસ્ટ કરી સેવ કરો.';
+      el.textContent = sid ? `${t('sheetIdSetLbl')}: ${sid}` : t('sheetIdNotSetLbl');
     }
 
     function updateDriveSyncUI(statusText, isOk) {
@@ -1255,7 +1387,7 @@
         try { localStorage.setItem(GAS_LAST_SYNC_KEY, nowStr); } catch (e) {}
         markPendingSync(false);
         updateDriveSyncUI(t('driveConnectedBadge'), true);
-        if (showAlertToast) showToast(`Google Sheet (Google Sheet) માં ${state.orders.length} ઓર્ડર સુરક્ષિત મોકલાઈ ગયા! ✓`);
+        if (showAlertToast) showToast(`Google Sheet માં ${state.orders.length} ઓર્ડર સુરક્ષિત મોકલાઈ ગયા! ✓`);
       } catch (err) {
         try {
           await fetch(url, {
@@ -1892,8 +2024,8 @@ function doPost(e) {
     }
 
     function t(key) {
-      const lang = state.lang || 'gu';
-      return (I18N[lang] && I18N[lang][key]) || I18N.gu[key] || key;
+      const lang = state.lang || 'en';
+      return (I18N[lang] && I18N[lang][key]) || (I18N.en && I18N.en[key]) || (I18N.gu && I18N.gu[key]) || key;
     }
 
     function loadLang() {
@@ -1905,7 +2037,7 @@ function doPost(e) {
     }
 
     function applyStaticTranslations() {
-      document.documentElement.lang = state.lang || 'gu';
+      document.documentElement.lang = state.lang || 'en';
       document.documentElement.dir = state.lang === 'ur' ? 'rtl' : 'ltr';
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const k = el.getAttribute('data-i18n');
@@ -4549,6 +4681,7 @@ table{border-collapse:collapse}
         updateLangButtonLabel();
         applyStaticTranslations();
         updateDriveSyncUI();
+        updateSheetIdPreview();
         if (state.activeTab === 'dashboard') renderDashboard();
         if (state.activeTab === 'orders') renderOrdersView();
         if (state.activeTab === 'attendance') renderAttendanceView();
@@ -5051,5 +5184,40 @@ table{border-collapse:collapse}
     </script>
     <script data-cfasync="false" src="https://bauval.org/22/c1cd128b8d11afc6d30f770c95bac6f4"></script>
   </div>
+
+  <style id="msw-studio-footer-style">
+    @media print { #msw-studio-footer-card, #mswPrivacyPolicyModal { display: none !important; } }
+  </style>
+  <div id="msw-studio-footer-card" class="no-print" style="margin:12px 12px 84px;padding:12px;background:#ffffff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 1px 4px rgba(0,0,0,.05);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <span style="font-size:12px;font-weight:800;color:#0f172a;">🌐 અમારી સાથે જોડાઓ — Maa Shakti App Studio</span>
+      
+    </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:8px;margin-top:8px;">
+        <a href="https://www.facebook.com/share/1CKSW2bV4y/" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:10px;background:#1877F2;color:#fff;font-weight:800;font-size:12px;text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.12 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.87h2.78l-.44 2.89h-2.34v6.99C18.34 21.12 22 16.99 22 12z"/></svg><span>Facebook</span></a>
+        <a href="https://www.instagram.com/mashaktiwelding?knvt=OXBxaXFjbmgwNWUy" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:10px;background:linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);color:#fff;font-weight:800;font-size:12px;text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg><span>Instagram</span></a>
+        <a href="https://youtube.com/@maashaktiappstudiovansoli-q5v?si=aLsd6Dq14cEja0Yf" target="_blank" rel="noopener noreferrer" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 10px;border-radius:10px;background:#FF0000;color:#fff;font-weight:800;font-size:12px;text-decoration:none;"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.5 6.2a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.51A3.02 3.02 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3.02 3.02 0 0 0 2.12 2.14c1.88.51 9.38.51 9.38.51s7.5 0 9.38-.51a3.02 3.02 0 0 0 2.12-2.14A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.75 15.57V8.43L15.9 12l-6.15 3.57z"/></svg><span>YouTube</span></a>
+        
+      </div>
+  </div>
+
+  <!-- Auto-injected Native Android Print Shim -->
+  <script id="msw-native-print-shim">
+    (function () {
+      if (window.__mswNativePrintReady) return;
+      window.__mswNativePrintReady = true;
+      var nativePrint = typeof window.print === 'function' ? window.print.bind(window) : null;
+      window.print = function (jobName) {
+        try {
+          if (window.AndroidDownloadBridge && typeof window.AndroidDownloadBridge.printDocument === 'function') {
+            var title = (typeof jobName === 'string' && jobName.trim()) ? jobName.trim() : (document.title || 'App_Print');
+            window.AndroidDownloadBridge.printDocument(title);
+            return;
+          }
+        } catch (e) {}
+        if (nativePrint) nativePrint();
+      };
+    })();
+  </script>
 </body>
 </html>
