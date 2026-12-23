@@ -1,0 +1,620 @@
+name: Build Signed APK & AAB and Auto Release
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'index.html'
+      - 'manifest.json'
+      - 'sw.js'
+      - 'icon-192.png'
+      - 'icon-512.png'
+      - '.github/workflows/build-apk-aab.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Prepare web assets
+        run: |
+          mkdir -p www
+          cp index.html www/
+          [ -f manifest.json ] && cp manifest.json www/ || true
+          [ -f sw.js ] && cp sw.js www/ || true
+          [ -f icon-192.png ] && cp icon-192.png www/ || true
+          [ -f icon-512.png ] && cp icon-512.png www/ || true
+          [ -f privacy-policy.html ] && cp privacy-policy.html www/ || true
+          [ -d "lang" ] && cp -r "lang" www/ || true
+
+      - name: Initialize Capacitor Android project
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/filesystem@7 @capacitor/share@7
+          npx cap init "Work Order Hisab" "com.maashakti.workorderhisab" --web-dir=www
+          npx cap add android
+          npx cap sync android
+
+      - name: Apply custom app icon from icon-512.png
+        run: |
+          if [ -f icon-512.png ]; then
+            python3 -m pip install --quiet pillow
+            python3 - << 'PYEOF'
+          import os
+          from PIL import Image
+
+          src = Image.open("icon-512.png").convert("RGBA")
+          densities = {
+              "mipmap-mdpi": (48, 108),
+              "mipmap-hdpi": (72, 162),
+              "mipmap-xhdpi": (96, 216),
+              "mipmap-xxhdpi": (144, 324),
+              "mipmap-xxxhdpi": (192, 432),
+          }
+          res_dir = "android/app/src/main/res"
+          for folder, (legacy_sz, fg_sz) in densities.items():
+              out_dir = os.path.join(res_dir, folder)
+              os.makedirs(out_dir, exist_ok=True)
+              icon_legacy = src.resize((legacy_sz, legacy_sz), Image.LANCZOS)
+              icon_legacy.save(os.path.join(out_dir, "ic_launcher.png"))
+              icon_legacy.save(os.path.join(out_dir, "ic_launcher_round.png"))
+
+              fg_canvas = Image.new("RGBA", (fg_sz, fg_sz), (120, 53, 15, 255))
+              inner_sz = int(fg_sz * 0.72)
+              inner = src.resize((inner_sz, inner_sz), Image.LANCZOS)
+              offset = (fg_sz - inner_sz) // 2
+              fg_canvas.paste(inner, (offset, offset), inner)
+              fg_canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          bg_xml = os.path.join(res_dir, "values", "ic_launcher_background.xml")
+          with open(bg_xml, "w", encoding="utf-8") as f:
+              f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#78350f</color>\n</resources>\n')
+          print("Custom icons applied successfully!")
+          PYEOF
+          fi
+
+      - name: Fix Android Status Bar & Navigation Bar overlap
+        run: |
+          python3 - << 'PYEOF'
+          styles_path = "android/app/src/main/res/values/styles.xml"
+          content = """<?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar">
+                  <item name="colorPrimary">@color/colorPrimary</item>
+                  <item name="colorPrimaryDark">@color/colorPrimaryDark</item>
+                  <item name="colorAccent">@color/colorAccent</item>
+              </style>
+              <style name="AppTheme.NoActionBar" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="windowActionBar">false</item>
+                  <item name="windowNoTitle">true</item>
+                  <item name="android:background">@null</item>
+                  <item name="android:statusBarColor">#78350f</item>
+                  <item name="android:navigationBarColor">#0f172a</item>
+                  <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="android:background">@drawable/splash</item>
+                  <item name="android:windowOptOutEdgeToEdgeEnforcement">true</item>
+              </style>
+          </resources>
+          """
+          with open(styles_path, "w", encoding="utf-8") as f:
+              f.write(content.strip() + "\n")
+          PYEOF
+
+      - name: Configure FileProvider paths, Manifest and MainActivity
+        run: |
+          python3 - << 'PYEOF'
+          import os
+
+          xml_dir = "android/app/src/main/res/xml"
+          os.makedirs(xml_dir, exist_ok=True)
+          file_paths_xml = """<?xml version="1.0" encoding="utf-8"?>
+          <paths xmlns:android="http://schemas.android.com/apk/res/android">
+              <cache-path name="shared_backups" path="backups/" />
+              <external-files-path name="external_files" path="." />
+          </paths>
+          """
+          with open(os.path.join(xml_dir, "file_paths.xml"), "w", encoding="utf-8") as f:
+              f.write(file_paths_xml.strip() + "\n")
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r", encoding="utf-8") as f:
+              xml = f.read()
+
+          provider_block = (
+              '        <provider\n'
+              '            android:name="androidx.core.content.FileProvider"\n'
+              '            android:authorities="${applicationId}.fileprovider"\n'
+              '            android:exported="false"\n'
+              '            android:grantUriPermissions="true">\n'
+              '            <meta-data\n'
+              '                android:name="android.support.FILE_PROVIDER_PATHS"\n'
+              '                android:resource="@xml/file_paths" />\n'
+              '        </provider>'
+          )
+          if "androidx.core.content.FileProvider" not in xml:
+              xml = xml.replace("</application>", provider_block + "\n    </application>", 1)
+              with open(manifest_path, "w", encoding="utf-8") as f:
+                  f.write(xml)
+
+          java_dir = "android/app/src/main/java/com/maashakti/workorderhisab"
+          os.makedirs(java_dir, exist_ok=True)
+
+          plugin_java = """package com.maashakti.workorderhisab;
+
+          import android.app.Activity;
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Environment;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.provider.MediaStore;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.JSObject;
+          import com.getcapacitor.Plugin;
+          import com.getcapacitor.PluginCall;
+          import com.getcapacitor.PluginMethod;
+          import com.getcapacitor.annotation.CapacitorPlugin;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.nio.charset.StandardCharsets;
+
+          @CapacitorPlugin(name = "MswNative")
+          public class MswNativePlugin extends Plugin {
+              private WebView printWebViewRef;
+
+              private static String sanitizeFileName(String raw) {
+                  if (raw == null || raw.trim().isEmpty()) return "backup.json";
+                  String trimmed = raw.trim();
+                  StringBuilder sb = new StringBuilder(trimmed.length());
+                  String bad = "\\\\/:*?<>|";
+                  for (int i = 0; i < trimmed.length(); i++) {
+                      char c = trimmed.charAt(i);
+                      if (bad.indexOf(c) >= 0 || c == (char) 34) {
+                          sb.append('_');
+                      } else {
+                          sb.append(c);
+                      }
+                  }
+                  String out = sb.toString().trim();
+                  return out.isEmpty() ? "backup.json" : out;
+              }
+
+              @PluginMethod
+              public void printPage(PluginCall call) {
+                  String jobName = call.getString("jobName", "Work_Order_Hisab");
+                  final String title = (jobName != null && !jobName.trim().isEmpty()) ? jobName.trim() : "Work_Order_Hisab";
+                  Activity activity = getActivity();
+                  if (activity == null) {
+                      call.reject("Activity not available");
+                      return;
+                  }
+                  activity.runOnUiThread(() -> {
+                      try {
+                          WebView webView = getBridge().getWebView();
+                          PrintManager pm = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+                          if (pm == null || webView == null) {
+                              call.reject("Print service unavailable");
+                              return;
+                          }
+                          PrintDocumentAdapter adapter = webView.createPrintDocumentAdapter(title);
+                          pm.print(title, adapter, new PrintAttributes.Builder().build());
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject("Print failed: " + e.getMessage());
+                      }
+                  });
+              }
+
+              @PluginMethod
+              public void printHtml(PluginCall call) {
+                  String htmlContent = call.getString("htmlContent");
+                  String jobName = call.getString("jobName", "Work_Order_Hisab");
+                  if (htmlContent == null || htmlContent.isEmpty()) {
+                      call.reject("Missing htmlContent");
+                      return;
+                  }
+                  final String title = (jobName != null && !jobName.trim().isEmpty()) ? jobName.trim() : "Work_Order_Hisab";
+                  Activity activity = getActivity();
+                  if (activity == null) {
+                      call.reject("Activity not available");
+                      return;
+                  }
+                  activity.runOnUiThread(() -> {
+                      try {
+                          WebView pwv = new WebView(activity);
+                          pwv.getSettings().setJavaScriptEnabled(false);
+                          printWebViewRef = pwv;
+                          pwv.setWebViewClient(new WebViewClient() {
+                              @Override
+                              public void onPageFinished(WebView view, String url) {
+                                  try {
+                                      PrintManager pm = (PrintManager) activity.getSystemService(Context.PRINT_SERVICE);
+                                      if (pm != null) {
+                                          pm.print(title, view.createPrintDocumentAdapter(title), new PrintAttributes.Builder().build());
+                                      }
+                                  } catch (Exception ignored) {
+                                  }
+                              }
+                          });
+                          pwv.loadDataWithBaseURL("https://localhost/", htmlContent, "text/html", "UTF-8", null);
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject("Print failed: " + e.getMessage());
+                      }
+                  });
+              }
+
+              @PluginMethod
+              public void saveFile(PluginCall call) {
+                  String fileName = call.getString("fileName", "backup.json");
+                  String mimeType = call.getString("mimeType", "application/json");
+                  String content = call.getString("content", "");
+                  if (fileName == null || fileName.trim().isEmpty()) {
+                      call.reject("Missing fileName");
+                      return;
+                  }
+                  final String cleanName = sanitizeFileName(fileName);
+                  final String resolvedMime = (mimeType == null || mimeType.trim().isEmpty())
+                          ? (cleanName.endsWith(".csv") ? "text/csv" : "application/json")
+                          : mimeType.trim();
+                  try {
+                      byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          ContentResolver resolver = getContext().getContentResolver();
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.Downloads.DISPLAY_NAME, cleanName);
+                          values.put(MediaStore.Downloads.MIME_TYPE, resolvedMime);
+                          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Work Order Hisab");
+                          values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                          Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) {
+                              call.reject("Could not create file in Downloads");
+                              return;
+                          }
+                          try (OutputStream os = resolver.openOutputStream(uri)) {
+                              if (os == null) {
+                                  call.reject("Could not open output stream");
+                                  return;
+                              }
+                              os.write(bytes);
+                              os.flush();
+                          }
+                          values.clear();
+                          values.put(MediaStore.Downloads.IS_PENDING, 0);
+                          resolver.update(uri, values, null, null);
+
+                          JSObject ret = new JSObject();
+                          ret.put("status", "OK");
+                          ret.put("location", "Downloads/Work Order Hisab/" + cleanName);
+                          call.resolve(ret);
+                      } else {
+                          File baseDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                          File dir = new File(baseDir, "Work Order Hisab");
+                          if (!dir.exists() && !dir.mkdirs()) {
+                              call.reject("Downloads directory unavailable");
+                              return;
+                          }
+                          File out = new File(dir, cleanName);
+                          try (FileOutputStream fos = new FileOutputStream(out)) {
+                              fos.write(bytes);
+                              fos.flush();
+                          }
+                          JSObject ret = new JSObject();
+                          ret.put("status", "OK");
+                          ret.put("location", "Downloads/Work Order Hisab/" + cleanName);
+                          call.resolve(ret);
+                      }
+                  } catch (Exception e) {
+                      call.reject("Save failed: " + e.getMessage());
+                  }
+              }
+
+              @PluginMethod
+              public void shareText(PluginCall call) {
+                  String fileName = call.getString("fileName", "backup.json");
+                  String content = call.getString("content", "");
+                  final String cleanName = sanitizeFileName(fileName);
+                  Activity activity = getActivity();
+                  if (activity == null) {
+                      call.reject("Activity not available");
+                      return;
+                  }
+                  activity.runOnUiThread(() -> {
+                      try {
+                          File shareDir = new File(activity.getCacheDir(), "backups");
+                          if (!shareDir.exists() && !shareDir.mkdirs()) {
+                              call.reject("Cache dir failed");
+                              return;
+                          }
+                          File outFile = new File(shareDir, cleanName);
+                          try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                              fos.write(content.getBytes(StandardCharsets.UTF_8));
+                              fos.flush();
+                          }
+                          Uri contentUri = FileProvider.getUriForFile(
+                                  activity,
+                                  activity.getPackageName() + ".fileprovider",
+                                  outFile
+                          );
+                          Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                          shareIntent.setType("application/json");
+                          shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                          shareIntent.putExtra(Intent.EXTRA_SUBJECT, cleanName);
+                          shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                          activity.startActivity(Intent.createChooser(shareIntent, "JSON બેકઅપ શેર કરો"));
+                          call.resolve();
+                      } catch (Exception e) {
+                          call.reject("Share failed: " + e.getMessage());
+                      }
+                  });
+              }
+          }
+          """
+          with open(os.path.join(java_dir, "MswNativePlugin.java"), "w", encoding="utf-8") as f:
+              f.write(plugin_java.strip() + "\n")
+
+          main_java = """package com.maashakti.workorderhisab;
+
+          import android.content.ContentResolver;
+          import android.content.ContentValues;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.os.Environment;
+          import android.print.PrintAttributes;
+          import android.print.PrintDocumentAdapter;
+          import android.print.PrintManager;
+          import android.provider.MediaStore;
+          import android.util.Base64;
+          import android.webkit.DownloadListener;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.widget.Toast;
+          import androidx.core.content.FileProvider;
+          import com.getcapacitor.BridgeActivity;
+          import java.io.File;
+          import java.io.FileOutputStream;
+          import java.io.OutputStream;
+          import java.net.URLDecoder;
+
+          public class MainActivity extends BridgeActivity {
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  registerPlugin(MswNativePlugin.class);
+                  super.onCreate(savedInstanceState);
+
+                  WebView webView = getBridge().getWebView();
+                  webView.addJavascriptInterface(new DownloadBridge(), "AndroidDownloadBridge");
+                  webView.setDownloadListener(new DownloadListener() {
+                      @Override
+                      public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                                    String mimetype, long contentLength) {
+                          String filename = "backup.json";
+                          if (contentDisposition != null && contentDisposition.contains("filename=")) {
+                              String part = contentDisposition.split("filename=")[1];
+                              filename = part.replace("\\\"", "").replace(";", "").trim();
+                          }
+                          if (url.startsWith("data:")) {
+                              saveDataUrlToDownloads(url, filename, mimetype);
+                          } else if (url.startsWith("blob:")) {
+                              String safeName = filename.replace("'", "");
+                              String js = "(function(){fetch('" + url + "').then(r=>r.text()).then(t=>{AndroidDownloadBridge.saveText('" + safeName + "', t);});})();";
+                              webView.evaluateJavascript(js, null);
+                          }
+                      }
+                  });
+              }
+
+              private void saveDataUrlToDownloads(String dataUrl, String filename, String mimeType) {
+                  try {
+                      int comma = dataUrl.indexOf(',');
+                      if (comma == -1) return;
+                      String meta = dataUrl.substring(0, comma);
+                      String data = dataUrl.substring(comma + 1);
+                      byte[] bytes = meta.contains(";base64")
+                              ? Base64.decode(data, Base64.DEFAULT)
+                              : URLDecoder.decode(data, "UTF-8").getBytes("UTF-8");
+                      writeBytesToDownloads(filename, bytes, mimeType);
+                  } catch (Exception e) {
+                      runOnUiThread(() -> Toast.makeText(this, "ડાઉનલોડમાં ભૂલ આવી", Toast.LENGTH_SHORT).show());
+                  }
+              }
+
+              private void writeBytesToDownloads(String filename, byte[] bytes, String mimeType) {
+                  String resolvedMime = (mimeType == null || mimeType.trim().isEmpty())
+                          ? (filename.endsWith(".csv") ? "text/csv" : "application/json")
+                          : mimeType;
+                  try {
+                      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                          ContentResolver resolver = getContentResolver();
+                          ContentValues values = new ContentValues();
+                          values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                          values.put(MediaStore.Downloads.MIME_TYPE, resolvedMime);
+                          values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Work Order Hisab");
+                          values.put(MediaStore.Downloads.IS_PENDING, 1);
+
+                          Uri uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                          if (uri == null) throw new IllegalStateException("MediaStore URI null");
+
+                          try (OutputStream os = resolver.openOutputStream(uri)) {
+                              if (os == null) throw new IllegalStateException("OutputStream null");
+                              os.write(bytes);
+                              os.flush();
+                          }
+
+                          values.clear();
+                          values.put(MediaStore.Downloads.IS_PENDING, 0);
+                          resolver.update(uri, values, null, null);
+                      } else {
+                          File baseDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                          File dir = new File(baseDir, "Work Order Hisab");
+                          if (!dir.exists() && !dir.mkdirs()) throw new IllegalStateException("Downloads dir failed");
+                          File outFile = new File(dir, filename);
+                          try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                              fos.write(bytes);
+                              fos.flush();
+                          }
+                      }
+                      runOnUiThread(() -> Toast.makeText(this, "Downloads/Work Order Hisab/" + filename + " સેવ થયું!", Toast.LENGTH_LONG).show());
+                  } catch (Exception e) {
+                      runOnUiThread(() -> Toast.makeText(this, "ફાઈલ સેવ થઈ શકી નથી", Toast.LENGTH_SHORT).show());
+                  }
+              }
+
+              public class DownloadBridge {
+                  @JavascriptInterface
+                  public void saveText(String filename, String content) {
+                      try {
+                          String cleanName = (filename == null || filename.trim().isEmpty()) ? "backup.json" : filename.trim();
+                          writeBytesToDownloads(cleanName, content.getBytes("UTF-8"),
+                                  cleanName.endsWith(".csv") ? "text/csv" : "application/json");
+                      } catch (Exception ignored) {}
+                  }
+
+                  @JavascriptInterface
+                  public void shareText(String filename, String content) {
+                      runOnUiThread(() -> {
+                          try {
+                              String cleanName = (filename == null || filename.trim().isEmpty()) ? "backup.json" : filename.trim();
+                              File shareDir = new File(getCacheDir(), "backups");
+                              if (!shareDir.exists() && !shareDir.mkdirs()) throw new IllegalStateException("Cache dir failed");
+                              File outFile = new File(shareDir, cleanName);
+                              try (FileOutputStream fos = new FileOutputStream(outFile)) {
+                                  fos.write(content.getBytes("UTF-8"));
+                                  fos.flush();
+                              }
+                              Uri contentUri = FileProvider.getUriForFile(
+                                      MainActivity.this,
+                                      getPackageName() + ".fileprovider",
+                                      outFile
+                              );
+                              Intent shareIntent = new Intent(Intent.ACTION_SEND);
+                              shareIntent.setType("application/json");
+                              shareIntent.putExtra(Intent.EXTRA_STREAM, contentUri);
+                              shareIntent.putExtra(Intent.EXTRA_SUBJECT, cleanName);
+                              shareIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                              startActivity(Intent.createChooser(shareIntent, "JSON બેકઅપ શેર કરો"));
+                          } catch (Exception e) {
+                              Toast.makeText(MainActivity.this, "શેર થઈ શક્યું નથી", Toast.LENGTH_SHORT).show();
+                          }
+                      });
+                  }
+
+                  @JavascriptInterface
+                  public void printDocument(final String jobName) {
+                      runOnUiThread(() -> {
+                          try {
+                              WebView wv = getBridge().getWebView();
+                              PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                              String safeJob = (jobName == null || jobName.trim().isEmpty()) ? "Work_Order_Hisab" : jobName.trim();
+                              PrintDocumentAdapter adapter = wv.createPrintDocumentAdapter(safeJob);
+                              printManager.print(safeJob, adapter, new PrintAttributes.Builder().build());
+                          } catch (Exception e) {
+                              Toast.makeText(MainActivity.this, "પ્રિન્ટ શરૂ થઈ શકી નથી", Toast.LENGTH_SHORT).show();
+                          }
+                      });
+                  }
+              }
+          }
+          """
+          with open(os.path.join(java_dir, "MainActivity.java"), "w", encoding="utf-8") as f:
+              f.write(main_java.strip() + "\n")
+          PYEOF
+
+      - name: Decode keystore from GitHub Secrets
+        run: |
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | tr -d '\n\r ' | base64 -d > android/app/work-order-hisab-release.jks
+
+      - name: Update version and configure signing
+        run: |
+          VERSION_CODE=${{ github.run_number }}
+          VERSION_NAME="1.1.${{ github.run_number }}"
+          sed -i "s/versionCode [0-9]*/versionCode $VERSION_CODE/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"$VERSION_NAME\"/" android/app/build.gradle
+          echo "VERSION_NAME=$VERSION_NAME" >> $GITHUB_ENV
+
+          cat << 'EOF' >> android/app/build.gradle
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("work-order-hisab-release.jks")
+                      storePassword System.getenv("KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("KEY_ALIAS")
+                      keyPassword System.getenv("KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build Signed Release APK and AAB
+        working-directory: android
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease
+
+      - name: Rename output files
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/Work-Order-Hisab-v${VERSION_NAME}.apk"
+          cp android/app/build/outputs/bundle/release/app-release.aab "dist/Work-Order-Hisab-v${VERSION_NAME}.aab"
+          ls -lh dist/
+
+      - name: Create GitHub Release and upload APK & AAB
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: "v${{ env.VERSION_NAME }}"
+          name: "Work Order Hisab v${{ env.VERSION_NAME }}"
+          body: |
+            ઓટોમેટિક બિલ્ડ (GitHub Actions) દ્વારા તૈયાર થયેલ Signed Release APK અને AAB ફાઈલો:
+            - **APK:** સીધા Android ફોનમાં ઇન્સ્ટોલ કરવા માટે
+            - **AAB:** Google Play Store પર અપલોડ કરવા માટે
+          files: |
+            dist/*.apk
+            dist/*.aab
+          fail_on_unmatched_files: true
+
