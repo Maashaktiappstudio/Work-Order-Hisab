@@ -1,1 +1,14 @@
-
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.maashakti.workorderhisab",
+      "sha256_cert_fingerprints": [
+        "61:16:11:99:A2:57:45:B7:3E:FE:FB:0A:65:5E:98:A2:C4:B2:2E:74:89:FD:DE:F7:69:4D:8C:01:95:6B:82:C8"
+      ]
+    }
+  }
+]
